@@ -1,0 +1,48 @@
+name: Collecte de nuit
+on:
+  schedule:
+    - cron: "0 3 * * *"   # 4 h à Paris l'hiver, 5 h l'été
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: nuit
+jobs:
+  collecte:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install pillow
+      - name: Images et cartes déjà connues
+        uses: actions/cache@v4
+        with:
+          path: |
+            donnees/img
+            donnees/geocache.json
+            donnees/carte-*.json
+          key: donnees-${{ github.run_id }}
+          restore-keys: donnees-
+      - name: Collecteurs (une source qui tombe n'arrête pas les autres)
+        run: |
+          mkdir -p donnees/brut
+          for f in collecte/[!_]*.py; do
+            echo "::group::$f"
+            timeout 600 python "$f" || echo "::warning::$f a échoué ou n'a rien trouvé"
+            echo "::endgroup::"
+          done
+      - run: python traitement/assembler.py
+      - run: python site/build.py
+      - name: Publier sur la branche site (Cloudflare Pages la déploie)
+        run: |
+          cd dist
+          git init -q -b site
+          git config user.name "cogita-bot"
+          git config user.email "cogita-bot@users.noreply.github.com"
+          git add -A
+          git commit -qm "Site du $(date -u +%F)"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" site
+      - name: Alertes
+        run: cat donnees/alertes.json

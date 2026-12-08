@@ -1,0 +1,11 @@
+donnees/
+dist/
+site/d/
+site/d2/
+site/dist-apercu/
+maquette/
+reseaux/
+outils/
+PLAN.md
+__pycache__/
+.DS_Store
