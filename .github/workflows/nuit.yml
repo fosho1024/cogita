@@ -25,9 +25,16 @@ jobs:
             donnees/carte-*.json
           key: donnees-${{ github.run_id }}
           restore-keys: donnees-
+      - name: Dernière collecte réussie de chaque source (repli si une source tombe)
+        uses: actions/cache@v4
+        with:
+          path: donnees/brut-ok
+          key: brut-${{ github.run_id }}
+          restore-keys: brut-
       - name: Collecteurs (une source qui tombe n'arrête pas les autres)
         run: |
           mkdir -p donnees/brut
+          if [ -d donnees/brut-ok ]; then mv donnees/brut-ok donnees/brut-prev; fi
           for f in collecte/[!_]*.py; do
             echo "::group::$f"
             timeout 600 python "$f" || echo "::warning::$f a échoué ou n'a rien trouvé"

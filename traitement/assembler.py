@@ -59,20 +59,32 @@ def sujet(f):
 
 
 def lire_brut():
+    """Lit donnees/brut/. Une source à zéro ou cassée reprend sa dernière collecte réussie
+    (donnees/brut-prev/, gardée 7 jours) pour qu'une panne d'un soir ne vide pas le site."""
     fiches, sources, alertes = [], {}, []
     off_p = f"{R}/traitement/sources-off.txt"  # sources coupées (ex. robots.txt qui refuse les robots d'IA)
     off = {l.strip() for l in open(off_p)} if os.path.exists(off_p) else set()
-    for p in sorted(glob.glob(f"{D}/brut/*.json")):
-        if os.path.basename(p)[:-5] in off:
-            continue
+    noms = {os.path.basename(p)[:-5] for p in glob.glob(f"{D}/brut/*.json") + glob.glob(f"{D}/brut-prev/*.json")}
+
+    def charger(p):
         try:
-            j = json.load(open(p))
-        except Exception as ex:
-            alertes.append({"source": os.path.basename(p), "erreur": str(ex)}); continue
-        nom = os.path.basename(p)[:-5]
-        if not j.get("fiches"):
-            alertes.append({"source": nom, "n": 0, "lu_le": j.get("lu_le")})
-        for f in j.get("fiches", []):
+            return json.load(open(p))
+        except Exception:
+            return None
+
+    for nom in sorted(noms - off):
+        j = charger(f"{D}/brut/{nom}.json")
+        if not (j and j.get("fiches")):
+            alertes.append({"source": nom, "n": 0, "lu_le": (j or {}).get("lu_le")})
+            prev = charger(f"{D}/brut-prev/{nom}.json")
+            lu = (prev or {}).get("lu_le") or ""
+            if prev and prev.get("fiches") and lu[:10] >= (date.today() - timedelta(days=7)).isoformat():
+                alertes[-1]["repli"] = lu
+                j = prev
+        if j and j.get("fiches"):
+            os.makedirs(f"{D}/brut-ok", exist_ok=True)
+            json.dump(j, open(f"{D}/brut-ok/{nom}.json", "w"), ensure_ascii=False)
+        for f in (j or {}).get("fiches", []):
             f["_fichier"] = nom
             fiches.append(f)
             if f.get("ville") and f.get("source"):
