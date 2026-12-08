@@ -48,7 +48,7 @@ lu = datetime.now().strftime("%d/%m/%Y")
 srcs = "".join(f"<h2>{html.escape(c['label'])}</h2><p>{html.escape(c['source'])}</p>" for c in cities.values())
 apropos = f"""<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>À propos et sources · Cogita!</title><meta name="description" content="D'où viennent les confs de Cogita!, licences des données et mentions légales.">
-<link rel="canonical" href="{URL}/a-propos.html"><link rel="icon" href="img/logo.jpg">
+<link rel="canonical" href="{URL}/a-propos"><link rel="icon" href="img/logo.jpg">
 <style>body{{margin:0;background:#F3F4FB;color:#0D0D12;font:17px/1.6 system-ui,-apple-system,sans-serif}}
 header{{background:#1F3BFF;border-bottom:14px solid #F4F000;padding:28px max(5vw,16px)}}header img{{width:96px;border-radius:16px;border:3px solid #0D0D12;box-shadow:5px 5px 0 #0D0D12;transform:rotate(-5deg)}}
 main{{max-width:720px;margin:0 auto;padding:32px max(5vw,16px) 80px}}h1{{font-size:clamp(32px,6vw,48px);line-height:1.05;margin:0 0 16px}}h2{{font-size:20px;margin:32px 0 6px}}
@@ -73,10 +73,10 @@ jour = datetime.now().strftime("%Y-%m-%d")
 open(f"{OUT}/sitemap.xml", "w").write(
     '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
     f"<url><loc>{URL}/</loc><lastmod>{jour}</lastmod><changefreq>daily</changefreq></url>"
-    f"<url><loc>{URL}/a-propos.html</loc><lastmod>{jour}</lastmod></url></urlset>\n")
+    f"<url><loc>{URL}/a-propos</loc><lastmod>{jour}</lastmod></url></urlset>\n")
 n = sum(len(c["events"]) for c in cities.values())
 open(f"{OUT}/llms.txt", "w").write(
     f"# Cogita!\n\n> Agenda des conférences, rencontres et ciné-débats à Paris, Lyon et Marseille, mis à jour chaque nuit ({n} confs sur 31 jours au {lu}).\n\n"
-    f"- [Agenda]({URL}/): toutes les confs, par jour, sujet et prix\n- [À propos et sources]({URL}/a-propos.html): origine des données et licences\n")
+    f"- [Agenda]({URL}/): toutes les confs, par jour, sujet et prix\n- [À propos et sources]({URL}/a-propos): origine des données et licences\n")
 open(f"{OUT}/_headers", "w").write("/img/*\n  Cache-Control: public, max-age=604800\n/\n  Cache-Control: public, max-age=600\n")
 print("dist ok :", n, "confs,", len(voulu), "images")
