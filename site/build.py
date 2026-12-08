@@ -23,6 +23,8 @@ for c in cities.values():
                    "location": {"@type": "Place", "name": e["lieu"], "address": {"@type": "PostalAddress", "streetAddress": e.get("rue") or "", "addressLocality": c["label"], "addressCountry": "FR"}},
                    "isAccessibleForFree": e.get("prix") == "Gratuit", "url": e.get("url"),
                    **({"image": f"{URL}/img/{e['id']}.jpg"} if e.get("img") else {})})
+IG = "https://www.instagram.com/joincogita/"
+ld.insert(0, {"@context": "https://schema.org", "@type": "Organization", "name": "Cogita!", "url": f"{URL}/", "logo": f"{URL}/img/logo.jpg", "sameAs": [IG]})
 
 desc = "Toutes les conférences, rencontres et ciné-débats de Paris, Lyon et Marseille, jour par jour. Choisis une date, un sujet, et ressors moins bête."
 head = (f'<meta name="description" content="{desc}"><link rel="canonical" href="{URL}/">'
@@ -65,6 +67,8 @@ a{{color:#1F3BFF}}p{{margin:0 0 12px}}.back{{display:inline-block;margin-top:28p
 <h2>Mentions légales</h2>
 <p>Site édité par un particulier. Hébergeur : Cloudflare, Inc., 101 Townsend St, San Francisco, CA 94107, États-Unis.</p>
 <p>Mis à jour le {lu}.</p>
+<h2>Nous suivre</h2>
+<p>Les confs à ne pas rater, chaque semaine sur Instagram : <a href="{IG}">@joincogita</a>.</p>
 <a class="back" href="./">← Retour à l'agenda</a></main></body></html>"""
 open(f"{OUT}/a-propos.html", "w").write(apropos)
 

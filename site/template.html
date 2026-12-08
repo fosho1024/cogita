@@ -308,6 +308,27 @@ footer .big em{font-family:var(--serif);font-weight:400;color:var(--lemon);lette
   .hero{padding-block:4px 16px}
   .rk .num{font-size:92px}
 }
+/* Instagram dans l'en-tête */
+.pillbtn.ig{display:inline-flex;align-items:center;gap:7px}
+/* Pastilles de période sur la carte */
+.map-when{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px;position:relative;z-index:2}
+.mw{border:2px solid var(--line);border-radius:999px;background:rgba(255,255,255,.12);color:#fff;font-family:var(--display);font-weight:750;font-size:14px;padding:5px 12px;white-space:nowrap;transition:background .15s,transform .15s var(--ease)}
+.mw:hover{background:rgba(255,255,255,.24)}
+.mw[aria-pressed="true"]{background:var(--lemon);color:#0D0D12;box-shadow:3px 3px 0 var(--line)}
+.mw:disabled{opacity:.4;cursor:default}
+/* Liste jour par jour */
+.dayb{background:var(--card);border:2px solid var(--line);border-radius:20px;box-shadow:var(--hard);padding:6px 14px 14px;margin-bottom:16px}
+.dayb-h{width:100%;display:flex;align-items:center;gap:10px;background:none;border:0;padding:10px 0;text-align:left}
+.dayb-h b{font-family:var(--display);font-weight:800;font-size:22px;letter-spacing:-.01em;background:var(--ink);color:var(--paper);border-radius:10px;padding:3px 12px}
+.dayb-h small{font-family:var(--mono);color:var(--muted);font-size:13px}
+.dayb .chev{margin-left:auto;width:12px;height:12px;border-right:3px solid currentColor;border-bottom:3px solid currentColor;transform:rotate(45deg) translate(-3px,-3px);transition:transform .2s var(--ease)}
+.dayb.open .chev{transform:rotate(225deg) translate(-3px,-3px)}
+.kick3{margin:2px 0 8px;font-family:var(--mono);font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.dayb .row{border:2px solid var(--line)}
+.dayb-more{display:block;width:100%;margin-top:12px;border:2px dashed var(--line);border-radius:14px;background:none;padding:11px;font-family:var(--display);font-weight:800;font-size:15px}
+.dayb-more:hover{background:var(--lemon);color:#0D0D12;border-style:solid}
+.city.mine{color:var(--lemon)}
+@media (max-width:760px){.pillbtn.ig .lbl{display:none}.mw{font-size:13px;padding:4px 10px}.dayb{padding:4px 10px 12px}.dayb-h b{font-size:19px}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.enter .arr{stroke-dashoffset:0}}
 </style>
 </head>
@@ -316,6 +337,7 @@ footer .big em{font-family:var(--serif);font-weight:400;color:var(--lemon);lette
   <header><div class="wrap bar">
     <a class="logo" href="#top"><img src="img/logo.jpg" alt="Cogita!"><em>ressors moins bête.</em></a>
     <div class="top-btns">
+      <a class="pillbtn crunch ig" href="https://www.instagram.com/joincogita/" target="_blank" rel="noopener" aria-label="Cogita! sur Instagram"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1.2" fill="currentColor" stroke="none"/></svg><span class="lbl">@joincogita</span></a>
       <button type="button" class="pillbtn crunch" id="city-btn" aria-label="Changer de ville"><span id="city-name">Paris</span></button>
       <button type="button" class="pillbtn crunch" id="prog-btn"><svg width="16" height="16" viewBox="0 0 24 24" fill="#FF4F8B" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 4.5 6.7 4.5c2.1 0 3.6 1.1 4.3 2.5h2c.7-1.4 2.2-2.5 4.3-2.5 3.7 0 5.8 3.9 4.3 7.3C19.5 16.4 12 21 12 21z"/></svg><span class="lbl">Mon programme</span><span class="n" id="prog-n">0</span></button>
     </div>
@@ -338,7 +360,7 @@ footer .big em{font-family:var(--serif);font-weight:400;color:var(--lemon);lette
   <section class="tops" id="top-week"></section>
   <section class="tops" id="top-month"></section>
 </main>
-<footer><div class="wrap foot"><a href="#top" class="foot-logo"><img src="img/logo.jpg" alt="Cogita! Ressors moins bête."></a></div><p class="foot-links"><a href="a-propos">À propos et sources</a></p></footer>
+<footer><div class="wrap foot"><a href="#top" class="foot-logo"><img src="img/logo.jpg" alt="Cogita! Ressors moins bête."></a></div><p class="foot-links"><a href="https://www.instagram.com/joincogita/" target="_blank" rel="noopener">Instagram @joincogita</a> · <a href="a-propos">À propos et sources</a></p></footer>
 
 <div id="layer"></div>
 
@@ -351,7 +373,9 @@ const DOW = ["dim.","lun.","mar.","mer.","jeu.","ven.","sam."];
 const DOWL = ["dimanche","lundi","mardi","mercredi","jeudi","vendredi","samedi"];
 const MOIS = ["janv.","févr.","mars","avr.","mai","juin","juil.","août","sept.","oct.","nov.","déc."];
 const MOISL = ["janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"];
-const WHEN = {tonight:"Ce soir", tomorrow:"Demain", weekend:"Ce week-end", nextweek:"La semaine pro"};
+const WHEN = {tonight:"Ce soir", tomorrow:"Demain", weekend:"Ce week-end", nextweek:"La semaine pro", month:"Ce mois-ci"};
+const WHEN_S = {tonight:"Ce soir", tomorrow:"Demain", weekend:"Week-end", nextweek:"Sem. pro", month:"Ce mois"};
+const MULTI = k => k==="weekend" || k==="nextweek" || k==="month";
 const dt = d => new Date(d+"T12:00:00");
 const pad = n => String(n).padStart(2,"0");
 const iso = x => x.getFullYear()+"-"+pad(x.getMonth()+1)+"-"+pad(x.getDate());
@@ -372,7 +396,7 @@ const store = {
   get(k, d){ try{ const v = localStorage.getItem("cg6-"+k); return v ? JSON.parse(v) : d; }catch(e){ return d; } },
   set(k, v){ try{ localStorage.setItem("cg6-"+k, JSON.stringify(v)); }catch(e){} }
 };
-let state = { city: store.get("city", null), tags: store.get("tags", []), saved: store.get("saved", []), k:"tonight", d:"all", free:false, all:false };
+let state = { city: store.get("city", null), tags: store.get("tags", []), saved: store.get("saved", []), k:"tonight", d:"all", free:false, all:false, open:[] };
 if(state.city && !CITIES[state.city]) state.city = null;
 const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -393,6 +417,7 @@ function inTab(e, k, d){
   if(k==="tomorrow") return e.day===TOMORROW;
   if(k==="weekend") return e.day>=TODAY && ((e.day===FRI && (!e.s || e.s>="17:00")) || e.day===SAT || e.day===SUN);
   if(k==="nextweek") return NEXT.includes(e.day);
+  if(k==="month") return e.day>=TODAY && e.day.slice(0,7)===TODAY.slice(0,7);
   if(k==="day") return e.day===d;
   return false;
 }
@@ -469,7 +494,9 @@ function renderMap(rows){
   const g = geo(); const el = document.getElementById("map");
   if(!g){ el.innerHTML = ""; return; }
   const {svg, n} = mapSvg(g, rows, "pop");
-  el.innerHTML = svg + `<div class="map-cap">${n} lieu${n>1?"x":""} · touche un point</div>`;
+  const pills = Object.keys(WHEN_S).map(k => { const c = city().events.filter(e => inTab(e,k) && fit(e)).length;
+    return `<button type="button" class="mw" data-when="${k}" aria-pressed="${state.k===k}" ${c?"":"disabled"}>${WHEN_S[k]}</button>`; }).join("");
+  el.innerHTML = `<div class="map-when" role="group" aria-label="Période de la carte">${pills}</div>` + svg + `<div class="map-cap">${n} lieu${n>1?"x":""} · touche un point</div>`;
   el.querySelectorAll(".dot").forEach((c,i) => c.style.animationDelay = Math.min(i*18, 900)+"ms");
   const first = el.querySelector(".dot");
   if(first){ const r = document.createElementNS("http://www.w3.org/2000/svg","circle"); r.setAttribute("class","ping"); r.setAttribute("cx",first.getAttribute("cx")); r.setAttribute("cy",first.getAttribute("cy")); r.setAttribute("r",first.getAttribute("r")); first.parentNode.appendChild(r); }
@@ -537,13 +564,37 @@ function renderFeed(rows){
   const recos = [];
   rows.filter(e => tops.includes(e.id) && e.img && !e.complet).forEach(e => recos.length<3 && recos.push(e));
   rows.filter(e => e.img && !e.complet && !recos.includes(e)).forEach(e => recos.length<3 && recos.push(e));
+  const recoHtml = rows.length > 4 && recos.length ? `<div class="sec-h"><h2>Nos recos <em>du moment</em></h2></div><div class="grid">${recos.map(card).join("")}</div>` : "";
+  const byDay = {}; rows.forEach(e => (byDay[e.day] ??= []).push(e));
+  const allDays = Object.keys(byDay).sort();
+  if(MULTI(state.k) && allDays.length > 1){
+    feed.innerHTML = recoHtml + `<div class="sec-h"><h2>Jour par jour</h2><small>${rows.length} au total</small></div>` +
+      allDays.map(d => { const evs = byDay[d], open = state.open.includes(d), n = evs.length;
+        return `<section class="dayb${open?" open":""}" id="j-${d}">
+          <button type="button" class="dayb-h" data-dayopen="${d}" aria-expanded="${open}"><b>${dayLabel(d)}</b><small>${n} conf${n>1?"s":""}</small><span class="chev" aria-hidden="true"></span></button>
+          ${open ? `<ul class="rows">${evs.map(row).join("")}</ul>` : `<p class="kick3">Le top 3</p><ul class="rows">${top3(evs).map(row).join("")}</ul>`}
+          ${n>3 || open ? `<button type="button" class="dayb-more" data-dayopen="${d}">${open ? "Replier" : `Voir les ${n} confs`}</button>` : ""}
+        </section>`; }).join("");
+    return;
+  }
   const LIMIT = 20, shown = state.all ? rows : rows.slice(0, LIMIT), more = rows.length - shown.length;
   const by = {}; shown.forEach(e => (by[e.day] ??= []).push(e));
   const days = Object.keys(by).sort();
-  feed.innerHTML = (rows.length > 4 && recos.length ? `<div class="sec-h"><h2>Nos recos <em>du moment</em></h2></div><div class="grid">${recos.map(card).join("")}</div>` : "") +
+  feed.innerHTML = recoHtml +
     `<div class="sec-h"><h2>${state.all || rows.length<=LIMIT ? "Toutes les confs" : "Les 20 premières"}</h2><small>${rows.length} au total</small></div>` +
     days.map(d => `${days.length>1 ? `<div class="day-h"><h3>${d===TODAY && state.k==="tonight" ? "Ce soir" : dayLabel(d)}</h3><small>${by[d].length} conf${by[d].length>1?"s":""}</small></div>` : ""}<ul class="rows">${by[d].map(row).join("")}</ul>`).join("") +
     (more>0 ? `<button type="button" class="more crunch" data-more>Voir les ${more} autres</button>` : (state.all && rows.length>LIMIT ? `<button type="button" class="more ghost crunch" data-less>Réduire la liste</button>` : ""));
+}
+/* Top 3 d'un jour : les tops de la semaine et du mois d'abord, puis avec image, gratuit, un sujet différent par place */
+function top3(evs){
+  const tops = [...(city().topWeek||[]), ...(city().topMonth||[])];
+  const now = new Intl.DateTimeFormat("fr-FR",{timeZone:"Europe/Paris",hour:"2-digit",minute:"2-digit"}).format(new Date());
+  const sc = e => (tops.includes(e.id)?8:0) + (e.img?4:0) + (isFree(e)?2:0) + (e.complet?-20:0) + (e.day===TODAY && e.s && e.s<now ? -40 : 0);
+  const cand = [...evs].sort((a,b) => sc(b)-sc(a) || (a.s||"99").localeCompare(b.s||"99"));
+  const out = [], vus = new Set();
+  cand.forEach(e => { if(out.length<3 && !vus.has(e.th)){ out.push(e); vus.add(e.th); } });
+  cand.forEach(e => { if(out.length<3 && !out.includes(e)) out.push(e); });
+  return out.sort((a,b) => (a.s||"99").localeCompare(b.s||"99"));
 }
 function renderRail(id, title, ids){
   const el = document.getElementById(id);
@@ -559,10 +610,11 @@ function render(){
   document.getElementById("city-name").textContent = city().label;
   document.getElementById("prog-n").textContent = state.saved.length;
   renderSentence(); renderStrip(); renderFeed(rows); renderMap(rows);
-  try{ history.replaceState(null, "", "#" + (state.k==="day" ? state.d : {tonight:"ce-soir",tomorrow:"demain",weekend:"ce-week-end",nextweek:"semaine-pro"}[state.k])); }catch(e){}
+  try{ history.replaceState(null, "", "#" + (state.k==="day" ? state.d : {tonight:"ce-soir",tomorrow:"demain",weekend:"ce-week-end",nextweek:"semaine-pro",month:"ce-mois"}[state.k])); }catch(e){}
   if(state.k==="nextweek" || (state.k==="day" && NEXT.includes(state.d))) document.getElementById("top-week").hidden = true;
   else renderRail("top-week", `Top 5 <em>de la semaine pro</em>`, city().topWeek);
-  renderRail("top-month", `Top 5 <em>du mois</em>`, city().topMonth);
+  if(state.k==="month") document.getElementById("top-month").hidden = true;
+  else renderRail("top-month", `Top 5 <em>du mois</em>`, city().topMonth);
 }
 
 /* ---------- Couches ---------- */
@@ -600,13 +652,15 @@ function sheetTags(){
 function cityList(){
   return Object.entries(CITIES).map(([k,c]) => {
     const n = c.events.filter(e => e.day < addD(TODAY,7)).length;
-    return `<button type="button" class="city" data-city="${k}">${c.label}<small>${n} confs</small></button>`;
+    const mine = k===state.city;
+    return `<button type="button" class="city${mine?" mine":""}" data-city="${k}"${mine?' aria-current="true"':""}>${c.label}<small>${n} confs${mine?" · ta ville":""}</small></button>`;
   }).join("") + `<button type="button" class="city" disabled>London<small>bientôt</small></button>`;
 }
 function welcome(){
   openLayer(`<div class="onb" role="dialog" aria-modal="true" aria-label="Bienvenue"><div class="in">
     <img class="logo-xl" src="img/logo.jpg" alt="Cogita!"><h1>Ressors moins bête.</h1>
     <div class="cities">${cityList()}</div></div></div>`, "");
+  const m = layer.querySelector(".city.mine"); m && m.focus({preventScroll:true});
 }
 function askTags(){
   openLayer(`<div class="onb" role="dialog" aria-modal="true" aria-label="Sujets"><div class="in">
@@ -676,19 +730,23 @@ function toggleSave(id, btn){
 document.addEventListener("click", ev => {
   const dot = ev.target.closest && ev.target.closest(".map .dot");
   if(dot){ const id = dot.dataset.ids.split("|")[0]; const r = document.getElementById("r-"+id);
-    if(!r && !state.all){ state.all = true; renderFeed(pool()); }
+    const e0 = byId(id);
+    if(!r && MULTI(state.k) && e0 && !state.open.includes(e0.day)){ state.open.push(e0.day); renderFeed(pool()); }
+    else if(!r && !state.all){ state.all = true; renderFeed(pool()); }
     const r2 = document.getElementById("r-"+id); if(r2){ r2.scrollIntoView({behavior:"smooth", block:"center"}); r2.classList.remove("flash"); void r2.offsetWidth; r2.classList.add("flash"); }
     return; }
   const t = ev.target.closest("button, a, [role=button]"); if(!t) return;
   const ds = t.dataset;
   if(ds.save){ ev.preventDefault(); toggleSave(ds.save, t); return; }
+  if(ds.dayopen){ const d = ds.dayopen, i = state.open.indexOf(d); i>=0 ? state.open.splice(i,1) : state.open.push(d); renderFeed(pool());
+    const s = document.getElementById("j-"+d); if(s && i>=0 && s.getBoundingClientRect().top < 0) s.scrollIntoView({block:"start"}); return; }
   if(ds.unsave){ toggleSave(ds.unsave); sheetProg(); return; }
   if(ds.open==="when") return sheetWhen();
   if(ds.open==="tags") return sheetTags();
   if(ds.open==="city" || t.id==="city-btn") return welcome();
   if(ds.open==="free"){ state.free = !state.free; state.all = false; render(); return; }
-  if(ds.when){ state.k = ds.when; state.d = "all"; state.all = false; closeLayer(); render(); return; }
-  if(ds.day){ state.k = "day"; state.d = ds.day; state.all = false; closeLayer(); render(); return; }
+  if(ds.when){ state.k = ds.when; state.d = "all"; state.all = false; state.open = []; closeLayer(); render(); return; }
+  if(ds.day){ state.k = "day"; state.d = ds.day; state.all = false; state.open = []; closeLayer(); render(); return; }
   if(ds.tag){ t.setAttribute("aria-pressed", t.getAttribute("aria-pressed")!=="true"); return; }
   if("tagsAll" in ds || "onbSkip" in ds){ state.tags = []; store.set("tags", []); state.all = false; closeLayer(); render(); return; }
   if("tagsOk" in ds || "onbDone" in ds){
@@ -715,13 +773,15 @@ document.getElementById("map").addEventListener("pointerout", ev => { if(ev.targ
 
 /* Lien direct : #2026-12-12, #ce-soir, #demain, #ce-week-end, #semaine-pro */
 (function(){
-  const h = decodeURIComponent(location.hash.slice(1)), map = {"ce-soir":"tonight","demain":"tomorrow","ce-week-end":"weekend","semaine-pro":"nextweek"};
+  const h = decodeURIComponent(location.hash.slice(1)), map = {"ce-soir":"tonight","demain":"tomorrow","ce-week-end":"weekend","semaine-pro":"nextweek","ce-mois":"month"};
   if(/^\d{4}-\d\d-\d\d$/.test(h) && h>=TODAY && h<=LAST){ state.k = "day"; state.d = h; }
   else if(map[h]) state.k = map[h];
   else if(!city().events.some(e => inTab(e,"tonight"))){ const d = ALLDAYS.find(d => city().events.some(e => e.day===d)); if(d){ state.k = "day"; state.d = d; } }
 })();
 render();
-if(!state.city) welcome();
+/* Accueil : le choix de la ville à chaque nouvelle visite (une fois par session du navigateur) */
+let vu = false; try{ vu = sessionStorage.getItem("cg-vu")==="1"; sessionStorage.setItem("cg-vu","1"); }catch(e){}
+if(!state.city || !vu) welcome();
 </script>
 </body>
 </html>
