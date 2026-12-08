@@ -308,6 +308,12 @@ footer .big em{font-family:var(--serif);font-weight:400;color:var(--lemon);lette
   .hero{padding-block:4px 16px}
   .rk .num{font-size:92px}
 }
+/* Barre de sujets sous la liste */
+.tagbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:-4px 0 18px}
+.tb-l{font-family:var(--serif);font-style:italic;font-size:19px;color:var(--muted);margin-right:4px}
+.chip.mini{font-size:14px;padding:6px 11px;box-shadow:3px 3px 0 var(--line)}
+.chip.mini:disabled{opacity:.4;cursor:default}
+.chip.more-t{background:none;border:2px dashed var(--line);box-shadow:none;font-weight:750}
 /* Instagram dans l'en-tête */
 .pillbtn.ig{display:inline-flex;align-items:center;gap:7px}
 /* Pastilles de période sur la carte */
@@ -396,7 +402,7 @@ const store = {
   get(k, d){ try{ const v = localStorage.getItem("cg6-"+k); return v ? JSON.parse(v) : d; }catch(e){ return d; } },
   set(k, v){ try{ localStorage.setItem("cg6-"+k, JSON.stringify(v)); }catch(e){} }
 };
-let state = { city: store.get("city", null), tags: store.get("tags", []), saved: store.get("saved", []), k:"tonight", d:"all", free:false, all:false, open:[] };
+let state = { city: store.get("city", null), tags: store.get("tags", []), saved: store.get("saved", []), k:"tonight", d:"all", free:false, all:false, open:[], tagsMore:false };
 if(state.city && !CITIES[state.city]) state.city = null;
 const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -559,7 +565,7 @@ function animateCount(n){
 function renderFeed(rows){
   animateCount(rows.length);
   const feed = document.getElementById("feed");
-  if(!rows.length){ feed.innerHTML = `<div class="empty">Rien pour ce combo.<span>Ajoute un sujet, ou regarde la semaine pro.</span></div>`; return; }
+  if(!rows.length){ feed.innerHTML = tagBar() + `<div class="empty">Rien pour ce combo.<span>Ajoute un sujet, ou regarde la semaine pro.</span></div>`; return; }
   const tops = [...(city().topWeek||[]), ...(city().topMonth||[])];
   const recos = [];
   rows.filter(e => tops.includes(e.id) && e.img && !e.complet).forEach(e => recos.length<3 && recos.push(e));
@@ -568,7 +574,7 @@ function renderFeed(rows){
   const byDay = {}; rows.forEach(e => (byDay[e.day] ??= []).push(e));
   const allDays = Object.keys(byDay).sort();
   if(MULTI(state.k) && allDays.length > 1){
-    feed.innerHTML = recoHtml + `<div class="sec-h"><h2>Jour par jour</h2><small>${rows.length} au total</small></div>` +
+    feed.innerHTML = recoHtml + `<div class="sec-h"><h2>Jour par jour</h2><small>${rows.length} au total</small></div>` + tagBar() +
       allDays.map(d => { const evs = byDay[d], open = state.open.includes(d), n = evs.length;
         return `<section class="dayb${open?" open":""}" id="j-${d}">
           <button type="button" class="dayb-h" data-dayopen="${d}" aria-expanded="${open}"><b>${dayLabel(d)}</b><small>${n} conf${n>1?"s":""}</small><span class="chev" aria-hidden="true"></span></button>
@@ -581,7 +587,7 @@ function renderFeed(rows){
   const by = {}; shown.forEach(e => (by[e.day] ??= []).push(e));
   const days = Object.keys(by).sort();
   feed.innerHTML = recoHtml +
-    `<div class="sec-h"><h2>${state.all || rows.length<=LIMIT ? "Toutes les confs" : "Les 20 premières"}</h2><small>${rows.length} au total</small></div>` +
+    `<div class="sec-h"><h2>${state.all || rows.length<=LIMIT ? "Toutes les confs" : "Les 20 premières"}</h2><small>${rows.length} au total</small></div>` + tagBar() +
     days.map(d => `${days.length>1 ? `<div class="day-h"><h3>${d===TODAY && state.k==="tonight" ? "Ce soir" : dayLabel(d)}</h3><small>${by[d].length} conf${by[d].length>1?"s":""}</small></div>` : ""}<ul class="rows">${by[d].map(row).join("")}</ul>`).join("") +
     (more>0 ? `<button type="button" class="more crunch" data-more>Voir les ${more} autres</button>` : (state.all && rows.length>LIMIT ? `<button type="button" class="more ghost crunch" data-less>Réduire la liste</button>` : ""));
 }
@@ -595,6 +601,18 @@ function top3(evs){
   cand.forEach(e => { if(out.length<3 && !vus.has(e.th)){ out.push(e); vus.add(e.th); } });
   cand.forEach(e => { if(out.length<3 && !out.includes(e)) out.push(e); });
   return out.sort((a,b) => (a.s||"99").localeCompare(b.s||"99"));
+}
+/* Barre de sujets sous la liste : les 5 sujets qui ont le plus de confs sur la période, puis « + n » pour les autres */
+function tagBar(){
+  const n = {}; city().events.forEach(e => { if(inTab(e,state.k,state.d) && (!state.free || isFree(e))) n[e.th] = (n[e.th]||0)+1; });
+  const keys = Object.keys(TAGS).sort((a,b) => (n[b]||0)-(n[a]||0));
+  const top = keys.slice(0,5), rest = keys.slice(5);
+  const shown = state.tagsMore ? keys : [...top, ...rest.filter(k => state.tags.includes(k))];
+  const chip = k => `<button type="button" class="chip mini crunch" data-tagbar="${k}" aria-pressed="${state.tags.includes(k)}" style="--c:var(--c-${k});--o:var(--o-${k})" ${n[k]?"":"disabled"}><i></i>${TAGS[k]}<small>${n[k]||0}</small></button>`;
+  const hidden = keys.length - shown.length;
+  return `<div class="tagbar" id="tagbar"><span class="tb-l">Je veux apprendre sur</span>
+    <button type="button" class="chip mini crunch" data-tagbar="" aria-pressed="${!state.tags.length}" style="--c:var(--lemon);--o:#0D0D12">Tout</button>${shown.map(chip).join("")}
+    ${hidden>0 ? `<button type="button" class="chip mini more-t" data-tagmore>+ ${hidden} autres</button>` : (state.tagsMore ? `<button type="button" class="chip mini more-t" data-tagmore>Moins</button>` : "")}</div>`;
 }
 function renderRail(id, title, ids){
   const el = document.getElementById(id);
@@ -738,6 +756,13 @@ document.addEventListener("click", ev => {
   const t = ev.target.closest("button, a, [role=button]"); if(!t) return;
   const ds = t.dataset;
   if(ds.save){ ev.preventDefault(); toggleSave(ds.save, t); return; }
+  if("tagbar" in ds){ const k = ds.tagbar;
+    if(!k) state.tags = []; else { const i = state.tags.indexOf(k); i>=0 ? state.tags.splice(i,1) : state.tags.push(k); }
+    store.set("tags", state.tags); state.all = false; state.open = [];
+    const y = document.getElementById("tagbar").getBoundingClientRect().top;
+    render(); const b = document.getElementById("tagbar"); if(b) window.scrollBy({top: b.getBoundingClientRect().top - y, behavior:"instant"}); return; }
+  if("tagmore" in ds){ state.tagsMore = !state.tagsMore; const y = document.getElementById("tagbar").getBoundingClientRect().top; renderFeed(pool());
+    const b = document.getElementById("tagbar"); if(b) window.scrollBy({top: b.getBoundingClientRect().top - y, behavior:"instant"}); return; }
   if(ds.dayopen){ const d = ds.dayopen, i = state.open.indexOf(d); i>=0 ? state.open.splice(i,1) : state.open.push(d); renderFeed(pool());
     const s = document.getElementById("j-"+d); if(s && i>=0 && s.getBoundingClientRect().top < 0) s.scrollIntoView({block:"start"}); return; }
   if(ds.unsave){ toggleSave(ds.unsave); sheetProg(); return; }
