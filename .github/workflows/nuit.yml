@@ -16,13 +16,14 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install pillow
-      - name: Images et cartes déjà connues
+      - name: Images, cartes et archive des confs déjà connues
         uses: actions/cache@v4
         with:
           path: |
             donnees/img
             donnees/geocache.json
             donnees/carte-*.json
+            donnees/archive-confs.json
           key: donnees-${{ github.run_id }}
           restore-keys: donnees-
       - name: Dernière collecte réussie de chaque source (repli si une source tombe)

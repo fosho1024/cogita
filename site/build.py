@@ -1,11 +1,14 @@
 """Construit le site publié dans dist/ à partir de donnees/site.json et donnees/geo.json.
 
 dist/index.html (template + données + schema.org), dist/img/ (images des confs affichées + logo),
-dist/a-propos.html (sources, licences, hébergeur), robots.txt, sitemap.xml, llms.txt, _headers.
+dist/a-propos.html (sources, licences, hébergeur), robots.txt, sitemap.xml, llms.txt, _headers,
+et via site/pages.py : pages ville, jour, ce-soir, ce-week-end, conf, 404.html, _redirects.
 Usage : python3 site/build.py
 """
-import html, json, os, shutil
+import html, json, os, shutil, sys
 from datetime import datetime
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from pages import Site, iso
 
 R = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 D, OUT = f"{R}/donnees", f"{R}/dist"
@@ -13,15 +16,17 @@ URL = "https://joincogita.com"
 
 cities = json.load(open(f"{D}/site.json"))
 os.makedirs(f"{OUT}/img", exist_ok=True)
+# Pages jour, ville, conf (+ archive des confs passées) : voir site/pages.py.
+site = Site(cities, f"{D}/archive-confs.json", f"{D}/img").build()
 
 ld = []
 for c in cities.values():
     for e in c["events"]:
         ld.append({"@context": "https://schema.org", "@type": "Event", "name": e["t"],
-                   "startDate": f"{e['day']}T{e['s'] or '00:00'}:00+01:00",
-                   "eventAttendanceMode": "https://schema.org/OfflineEventAttendanceMode",
+                   "startDate": iso(e["day"], e["s"]),
+                   "eventStatus": "https://schema.org/EventScheduled", "eventAttendanceMode": "https://schema.org/OfflineEventAttendanceMode",
                    "location": {"@type": "Place", "name": e["lieu"], "address": {"@type": "PostalAddress", "streetAddress": e.get("rue") or "", "addressLocality": c["label"], "addressCountry": "FR"}},
-                   "isAccessibleForFree": e.get("prix") == "Gratuit", "url": e.get("url"),
+                   "isAccessibleForFree": e.get("prix") == "Gratuit", "url": URL + site.conf_url(e["id"]),
                    **({"image": f"{URL}/img/{e['id']}.jpg"} if e.get("img") else {})})
 IG = "https://www.instagram.com/joincogita/"
 ld.insert(0, {"@context": "https://schema.org", "@type": "Organization", "name": "Cogita!", "url": f"{URL}/", "logo": f"{URL}/img/logo.jpg", "sameAs": [IG]})
@@ -33,11 +38,12 @@ head = (f'<meta name="description" content="{desc}"><link rel="canonical" href="
         f'<link rel="icon" href="img/logo.jpg">')
 t = open(f"{R}/site/template.html").read()
 t = t.replace("</title>", "</title>" + head, 1)
+t = t.replace('<p class="foot-links">', site.nav_accueil() + '<p class="foot-links">', 1)
 t = t.replace("__GEO__", open(f"{D}/geo.json").read()).replace("__CITIES__", json.dumps(cities, ensure_ascii=False)).replace("__LD__", json.dumps(ld, ensure_ascii=False).replace("</", "<\\/"))
 open(f"{OUT}/index.html", "w").write(t)
 
 # Images : seulement celles des confs affichées (le dossier est rebâti à chaque build).
-voulu = {f"{e['id']}.jpg" for c in cities.values() for e in c["events"] if e.get("img")}
+voulu = {f"{e['id']}.jpg" for c in cities.values() for e in c["events"] if e.get("img")} | site.imgs
 for f in os.listdir(f"{OUT}/img"):
     if f not in voulu and f != "logo.jpg":
         os.remove(f"{OUT}/img/{f}")
@@ -45,6 +51,10 @@ for f in voulu:
     if not os.path.exists(f"{OUT}/img/{f}"):
         shutil.copy(f"{D}/img/{f}", f"{OUT}/img/{f}")
 shutil.copy(f"{R}/site/static/logo.jpg", f"{OUT}/img/logo.jpg")
+# Les dossiers de pages sont rebâtis à chaque build (une conf retirée ne laisse pas de page orpheline).
+for d in ["conf", *cities]:
+    shutil.rmtree(f"{OUT}/{d}", ignore_errors=True)
+site.ecrire(OUT)
 
 lu = datetime.now().strftime("%d/%m/%Y")
 srcs = "".join(f"<h2>{html.escape(c['label'])}</h2><p>{html.escape(c['source'])}</p>" for c in cities.values())
@@ -73,14 +83,16 @@ a{{color:#1F3BFF}}p{{margin:0 0 12px}}.back{{display:inline-block;margin-top:28p
 open(f"{OUT}/a-propos.html", "w").write(apropos)
 
 open(f"{OUT}/robots.txt", "w").write(f"User-agent: *\nAllow: /\nSitemap: {URL}/sitemap.xml\n")
-jour = datetime.now().strftime("%Y-%m-%d")
+jour = site.t
+urls = [("/", jour), ("/a-propos", jour)] + site.sitemap
 open(f"{OUT}/sitemap.xml", "w").write(
-    '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
-    f"<url><loc>{URL}/</loc><lastmod>{jour}</lastmod><changefreq>daily</changefreq></url>"
-    f"<url><loc>{URL}/a-propos</loc><lastmod>{jour}</lastmod></url></urlset>\n")
+    '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+    + "".join(f"<url><loc>{URL}{u}</loc><lastmod>{m}</lastmod></url>\n" for u, m in urls) + "</urlset>\n")
 n = sum(len(c["events"]) for c in cities.values())
 open(f"{OUT}/llms.txt", "w").write(
     f"# Cogita!\n\n> Agenda des conférences, rencontres et ciné-débats à Paris, Lyon et Marseille, mis à jour chaque nuit ({n} confs sur 31 jours au {lu}).\n\n"
-    f"- [Agenda]({URL}/): toutes les confs, par jour, sujet et prix\n- [À propos et sources]({URL}/a-propos): origine des données et licences\n")
+    f"- [Agenda]({URL}/): toutes les confs, par jour, sujet et prix\n"
+    + "".join(f"- [Confs à {c['label']}]({URL}/{k}/): jour par jour sur 30 jours ([ce soir]({URL}/{k}/ce-soir), [ce week-end]({URL}/{k}/ce-week-end))\n" for k, c in cities.items())
+    + f"- [À propos et sources]({URL}/a-propos): origine des données et licences\n- [Plan du site]({URL}/sitemap.xml)\n")
 open(f"{OUT}/_headers", "w").write("/img/*\n  Cache-Control: public, max-age=604800\n/\n  Cache-Control: public, max-age=600\n")
-print("dist ok :", n, "confs,", len(voulu), "images")
+print("dist ok :", n, "confs,", len(voulu), "images,", len(site.files), "pages générées,", len(urls), "URL dans le sitemap")
