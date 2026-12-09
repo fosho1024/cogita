@@ -171,9 +171,9 @@ def page(titre, desc, canon, corps, lds=(), img=None, noindex=False, villes=None
         pied = "<p>" + " · ".join(f'<a href="/{k}/">Confs à {esc(v)}</a>' for k, v in villes) + "</p>"
     return f"""<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{esc(titre)}</title><meta name="description" content="{esc(desc)}">{'<meta name="robots" content="noindex">' if noindex else ''}
-<link rel="canonical" href="{URL}{canon}"><meta name="theme-color" content="#1F3BFF"><link rel="icon" href="/img/logo.jpg">
+{f'<link rel="canonical" href="{URL}{canon}">' if canon else ''}<meta name="theme-color" content="#1F3BFF"><link rel="icon" href="/img/logo.jpg">
 <meta property="og:type" content="website"><meta property="og:site_name" content="Cogita!"><meta property="og:locale" content="fr_FR">
-<meta property="og:title" content="{esc(titre)}"><meta property="og:description" content="{esc(desc)}"><meta property="og:url" content="{URL}{canon}">
+<meta property="og:title" content="{esc(titre)}"><meta property="og:description" content="{esc(desc)}"><meta property="og:url" content="{URL}{canon or '/'}">
 <meta property="og:image" content="{img}"><meta name="twitter:card" content="summary_large_image">
 {FONTS}<style>{CSS}</style>{''.join(ld_tag(x) for x in lds)}</head><body>
 <header><div class="w"><a href="/"><img src="/img/logo.jpg" alt="Cogita! Retour à l'agenda" width="56" height="56"></a><em>Ressors moins bête.</em></div></header>
@@ -302,15 +302,16 @@ class Site:
                 if evs:
                     self.sitemap.append((f"/{v}/{d}", self.t))
             # ce soir
-            evs = par_jour.get(self.t, [])
-            titre = f"Conférences à {lab} aujourd'hui"
+            # ce soir : même règle que l'agenda (dès 17h, ou sans heure)
+            evs = [e for e in par_jour.get(self.t, []) if not e.get("s") or e["s"] >= "17:00"]
+            titre = f"Conférences ce soir à {lab}"
             fl, fld = fil([("Cogita!", "/"), (lab, f"/{v}/"), ("Ce soir", None)])
-            intro = (self.resume(evs) if evs else "Aucune conf repérée aujourd'hui.") + f" Liste du {jour_fr(self.t)}, mise à jour chaque nuit."
+            intro = (self.resume(evs) if evs else "Aucune conf repérée ce soir.") + f" Dès 17h, le {jour_fr(self.t)}. Mis à jour chaque nuit."
             corps = (f'{fl}<h1>{esc(titre)}</h1>{self.quick(v, f"/{v}/ce-soir")}<p class="intro">{intro}</p>'
                      + (self.liste(evs) if evs else "")
-                     + f'<nav class="pn"><span></span><a class="btn" href="/{v}/{jours[1]}">Demain, {jour_fr(jours[1])} →</a></nav>')
+                     + f'<nav class="pn"><a class="btn" href="/{v}/{self.t}">Toute la journée</a><a class="btn" href="/{v}/{jours[1]}">Demain, {jour_fr(jours[1])} →</a></nav>')
             self.files[f"{v}/ce-soir.html"] = page(f"Conférences ce soir à {lab} · Cogita!",
-                                                   f"Les confs, rencontres et ciné-débats à {lab} aujourd'hui. {intro}"[:300],
+                                                   f"Les confs, rencontres et ciné-débats à {lab} ce soir. {intro}"[:300],
                                                    f"/{v}/ce-soir", corps, [fld], villes=self.villes)
             self.sitemap.append((f"/{v}/ce-soir", self.t))
             # ce week-end (même règle que l'agenda : vendredi dès 17h, samedi, dimanche)
@@ -349,7 +350,7 @@ class Site:
         for eid, a in self.arc.items():
             self.conf(a)
         # 404 et jours passés
-        self.files["404.html"] = page("Page introuvable · Cogita!", "Cette page n'existe pas ou plus.", "/404",
+        self.files["404.html"] = page("Page introuvable · Cogita!", "Cette page n'existe pas ou plus.", None,
                                       "<h1>Cette page n'existe plus</h1><p class=intro>Une conf passée ou une adresse mal tapée. Les confs à venir :</p>"
                                       + '<ul class="quick">' + "".join(f'<li><a href="/{k}/ce-soir">Ce soir à {esc(l)}</a></li>' for k, l in self.villes) + "</ul>",
                                       noindex=True, villes=self.villes)
