@@ -1,0 +1,8 @@
+name = "cogita-reveil"
+main = "worker.js"
+compatibility_date = "2026-12-01"
+workers_dev = false   # pas d'adresse publique : le Worker ne tourne que sur ses crons
+
+[triggers]
+# UTC : toutes les 30 min de 0h à 6h30 UTC = 1h à 7h30 Paris l'hiver (2h à 8h30 l'été)
+crons = ["*/30 0-6 * * *"]
