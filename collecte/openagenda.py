@@ -42,6 +42,15 @@ AGENDAS_EXCLUS = re.compile(
     r"|D[ée]partement th[ée]âtre|Manufacture Chanson|[ée]quipes musicales|EcoNature|Hormur|The Place TO be"
     r"|Agenda France Num|appels [àa] projets|RDI, l.alli[ée]|Oriane|Centre d.Information et Documentation Jeunesse",
     re.I)
+# Agendas qui saisissent l'heure locale de Paris dans un événement réglé sur le fuseau Etc/UTC : OpenAgenda les exporte
+# en « …Z » et la conversion ajoute 1 h l'hiver (2 h l'été). Vu le 12/12/2026 sur l'Arc de triomphe (agenda 63547808) :
+# « Triomphe, la nuit » à 17h sur paris-arc-de-triomphe.fr, 17:00Z dans le JSON OpenAgenda, affiché 18h sur Cogita.
+# Seules les dates en « Z » sont relues en heure de Paris : si l'agenda corrige son fuseau, la correction s'arrête seule.
+AGENDAS_HEURE_LOCALE_EN_UTC = {"63547808"}  # Arc de triomphe
+# Prix absents d'OpenAgenda, lus sur paris-arc-de-triomphe.fr le 12/12/2026 (tarif adulte). Clé = fin de l'url.
+PRIX_CONNUS = {"arc-de-triomphe/events/visite-conference-triomphe-la-nuit": "23,50 €",
+               "arc-de-triomphe/events/guided-tour-8714410": "23,50 €",  # parcours découverte
+               "arc-de-triomphe/events/visite-avec-commissaire-triomphe-la-nuit": "16 €"}
 THEME_AGENDA = {"Cité des sciences": "sciences", "Étincelles du Palais": "sciences", "Palais de la découverte": "sciences",
                 "Bicentenaire de la Photographie": "art"}
 
@@ -146,9 +155,11 @@ def collect(debut, fin):
             timings = json.loads(r.get("timings") or "[]")
         except ValueError:
             timings = []
+        heure_locale = str(r.get("originagenda_uid")) in AGENDAS_HEURE_LOCALE_EN_UTC
+        lit = (lambda x: en_paris(x[:-1] if x.endswith("Z") else x)) if heure_locale else en_paris
         dans = []
         for t in timings:
-            a, b = en_paris(t["begin"]), en_paris(t["end"])
+            a, b = lit(t["begin"]), lit(t["end"])
             if debut <= a.date() <= fin:
                 dans.append((a, b))
         if len(dans) > 8:
@@ -161,7 +172,9 @@ def collect(debut, fin):
                 end=b.strftime("%H:%M") if b.date() == a.date() else None,
                 lieu=r.get("location_name"), adresse=r.get("location_address"),
                 arrondissement=arrondissement(ville, r.get("location_postalcode")),
-                prix=prix_txt(txt=r.get("conditions_fr")), acces=acces(r), url=r.get("canonicalurl"),
+                prix=prix_txt(txt=r.get("conditions_fr")) or next(
+                    (v for k, v in PRIX_CONNUS.items() if (r.get("canonicalurl") or "").endswith(k)), None),
+                acces=acces(r), url=r.get("canonicalurl"),
                 img=r.get("image") or r.get("originalimage"),
                 credit=r.get("imagecredits") or (f"{agenda} via OpenAgenda" if agenda else SOURCE),
                 theme=theme, source=f"{SOURCE} ({agenda})" if agenda else SOURCE,

@@ -70,7 +70,8 @@ def collect(debut, fin):
                     info = texte(p)
                     t = re.search(r"Informations pratiques(.{0,200})", info)
                     if t:
-                        tarif = re.search(r"Tarif\s*:\s*([^A-Z]{0,40})", t.group(1))
+                        # « Tarif 1 session : 10€ Tarif 2 sessions : 15€ » : prix de la séance, pas « 10 à 15 € » (12/12/2026).
+                        tarif = re.search(r"Tarif(?:\s+1\s+s(?:ession|[ée]ance))?\s*:\s*([^A-Z]{0,40})", t.group(1))
                         prix = prix_txt(txt=tarif.group(1)) if tarif else prix_txt(txt=t.group(1))
                         if re.search(r"complet", t.group(1), re.I):
                             acces = "Complet"
