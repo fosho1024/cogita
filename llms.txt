@@ -1,0 +1,10 @@
+# Cogita!
+
+> Agenda des conférences, rencontres et ciné-débats à Paris, Lyon et Marseille, mis à jour chaque nuit (435 confs sur 31 jours au 12/12/2026).
+
+- [Agenda](https://joincogita.com/): toutes les confs, par jour, sujet et prix
+- [Confs à Paris](https://joincogita.com/paris/): jour par jour sur 30 jours ([ce soir](https://joincogita.com/paris/ce-soir), [ce week-end](https://joincogita.com/paris/ce-week-end))
+- [Confs à Lyon](https://joincogita.com/lyon/): jour par jour sur 30 jours ([ce soir](https://joincogita.com/lyon/ce-soir), [ce week-end](https://joincogita.com/lyon/ce-week-end))
+- [Confs à Marseille](https://joincogita.com/marseille/): jour par jour sur 30 jours ([ce soir](https://joincogita.com/marseille/ce-soir), [ce week-end](https://joincogita.com/marseille/ce-week-end))
+- [À propos et sources](https://joincogita.com/a-propos): origine des données et licences
+- [Plan du site](https://joincogita.com/sitemap.xml)
