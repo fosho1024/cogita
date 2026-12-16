@@ -113,8 +113,10 @@ def choisir(fiches, debut, fin):
             continue
         for c in corrections:
             if c["day"] == f.get("day") and c["titre_contient"] in (f.get("title") or ""):
-                f["start"] = c["start"]
-                f["end"] = c.get("end")
+                f["start"] = c.get("start", f.get("start"))
+                f["end"] = c.get("end", f.get("end") if "start" not in c else None)
+                if c.get("prix"):
+                    f["prix"] = c["prix"]
         if f.get("ville") not in VILLES or not f.get("title") or not f.get("day"):
             continue
         if not (debut <= f["day"] <= fin) or EXCLUS.search(f["title"]):
