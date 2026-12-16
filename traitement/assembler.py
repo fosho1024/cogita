@@ -97,9 +97,24 @@ def score(f):
     return (bool(f.get("img")), bool(f.get("start")), bool(f.get("adresse")), len(f.get("resume") or ""))
 
 
+def manuels():
+    """Retraits (dates fausses dans une source) et corrections d'heure de collecte/ajouts_manuels.json."""
+    p = f"{R}/collecte/ajouts_manuels.json"
+    j = json.load(open(p)) if os.path.exists(p) else {}
+    retraits = {(r["url"], d) for r in j.get("retraits", []) for d in r["days"]}
+    return retraits, j.get("corrections", [])
+
+
 def choisir(fiches, debut, fin):
     garde = {}
+    retraits, corrections = manuels()
     for f in fiches:
+        if (f.get("url"), f.get("day")) in retraits:
+            continue
+        for c in corrections:
+            if c["day"] == f.get("day") and c["titre_contient"] in (f.get("title") or ""):
+                f["start"] = c["start"]
+                f["end"] = c.get("end")
         if f.get("ville") not in VILLES or not f.get("title") or not f.get("day"):
             continue
         if not (debut <= f["day"] <= fin) or EXCLUS.search(f["title"]):
