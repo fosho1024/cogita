@@ -223,10 +223,13 @@ class Site:
                     a["mod"] = self.t
                 a.update(v=v, e=e, h=h)
                 actuels[e["id"]] = a
+        self.courants = set(actuels)
         limite = (self.today - timedelta(days=GARDE)).isoformat()
         for k, a in arc.items():
-            # Gardées : confs passées depuis moins de 30 jours. Une conf à venir qui a disparu des sources n'a plus de page.
-            if k not in actuels and limite <= a["e"]["day"] < self.t and a.get("v") in self.cities:
+            # Gardées : confs passées depuis moins de 30 jours, et celles du jour que la source a déjà retirées
+            # (beaucoup de sites enlèvent une conf dès qu'elle commence ; sans ça sa page tombait en 404 le jour même).
+            # Une conf à venir qui a disparu des sources n'a plus de page.
+            if k not in actuels and limite <= a["e"]["day"] <= self.t and a.get("v") in self.cities:
                 actuels[k] = a
         self.arc = actuels
         os.makedirs(os.path.dirname(self.archive_path), exist_ok=True)
@@ -363,6 +366,7 @@ class Site:
         c = self.cities[v]
         lab, canon = c["label"], f"/conf/{a['slug']}"
         passe = e["day"] < self.t
+        cachee = passe or e["id"] not in self.courants  # retirée de sa source : noindex et hors sitemap, sans dire « a eu lieu »
         im = self.img(e)
         img_abs = URL + im if im else None
         h = heure(e.get("s"))
@@ -404,8 +408,8 @@ class Site:
             desc = desc[:157].rsplit(" ", 1)[0] + "…"
         lds = [fld, event_ld(e, lab, URL + canon, img_abs)]
         titre = f"{e['t']} · {jour_court(e['day'])} {MOIS_C[int(e['day'][5:7]) - 1]}, {lab}"
-        self.files[f"conf/{a['slug']}.html"] = page(titre, desc, canon, corps, lds, img=img_abs, noindex=passe, villes=self.villes)
-        if not passe:
+        self.files[f"conf/{a['slug']}.html"] = page(titre, desc, canon, corps, lds, img=img_abs, noindex=cachee, villes=self.villes)
+        if not cachee:
             self.sitemap.append((canon, a["mod"]))
 
     def ecrire(self, out):
