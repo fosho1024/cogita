@@ -274,6 +274,115 @@
    "source": "Centre Pompidou",
    "resume": "Collection Décadrage : projection des trois films en présence des cinéastes.",
    "verifie_le": "2026-12-16"
+  },
+  {
+   "title": "Kurt Schwitters, visite guidée de l'exposition avec un conférencier",
+   "day": "2026-12-27",
+   "start": "11:00",
+   "end": "12:30",
+   "lieu": "Musée national Picasso-Paris",
+   "adresse": "5 rue de Thorigny",
+   "arrondissement": "3e",
+   "prix": "24 €, réduit 8 €",
+   "url": "https://www.museepicassoparis.fr/fr/agenda/visite-guidee-de-lexposition-kurt-schwitters/",
+   "theme": "art",
+   "source": "Musée Picasso",
+   "resume": "Trente ans de création de Kurt Schwitters, racontés par un conférencier.",
+   "verifie_le": "2026-12-22",
+   "acces": "Sur inscription"
+  },
+  {
+   "title": "Leaving Amerika, discussion avec Marie-Pierre Brêtas et Marc-Antoine Vaugeois",
+   "day": "2026-12-28",
+   "start": "20:00",
+   "end": null,
+   "lieu": "L'Archipel",
+   "adresse": "17 boulevard de Strasbourg",
+   "arrondissement": "10e",
+   "prix": "6,50 à 10 €",
+   "url": "https://www.larchipel.net/evenements/90469-leaving-amerika-en-presence-de-marie-pierre-bretas/",
+   "theme": "cinema",
+   "source": "L'Archipel",
+   "resume": "Documentaire suivi d'une discussion avec la réalisatrice et un cinéaste de l'ACID.",
+   "verifie_le": "2026-12-22"
+  },
+  {
+   "title": "Georges Kars, un Bohémien à Paris, visite guidée",
+   "day": "2026-12-29",
+   "start": "11:15",
+   "end": "12:45",
+   "lieu": "mahJ, musée d'art et d'histoire du Judaïsme",
+   "adresse": "71 rue du Temple",
+   "arrondissement": "3e",
+   "prix": "19,50 €, réduit dès 6,50 €",
+   "url": "https://www.mahj.org/fr/programme/georges-kars-un-bohemien-paris-32154",
+   "theme": "art",
+   "source": "mahJ",
+   "resume": "Visite de l'exposition par sa commissaire ou une conférencière du musée.",
+   "verifie_le": "2026-12-22",
+   "acces": "Sur inscription"
+  },
+  {
+   "title": "Ciné-Academy : Leos Carax, par Emile Bertherat (en anglais)",
+   "day": "2026-12-29",
+   "start": "18:00",
+   "end": "19:00",
+   "lieu": "Lucernaire",
+   "adresse": "53 rue Notre-Dame-des-Champs",
+   "arrondissement": "6e",
+   "prix": "20 €",
+   "url": "https://my.weezevent.com/lost-in-frenchlation-cine-academy-1-leos-carax",
+   "theme": "cinema",
+   "source": "Lost in Frenchlation",
+   "resume": "Une heure sur Leos Carax avec un professeur de cinéma. « Mauvais sang » suit à 20h, billet à part.",
+   "verifie_le": "2026-12-22",
+   "acces": "Sur inscription"
+  },
+  {
+   "title": "Le Facteur humain, en présence de Nicolas Saada",
+   "day": "2026-12-29",
+   "start": "19:20",
+   "end": null,
+   "lieu": "Écoles Cinéma Club",
+   "adresse": "23 rue des Écoles",
+   "arrondissement": "5e",
+   "prix": "6 à 10 €",
+   "url": "https://pariscinemaclub.com/news/seances-le-facteur-humain-nicolas-saada/",
+   "theme": "cinema",
+   "source": "Écoles Cinéma Club",
+   "resume": "Séance en présence du réalisateur.",
+   "verifie_le": "2026-12-22"
+  },
+  {
+   "title": "Opération tramway, discussion avec Mehdi Benallal",
+   "day": "2026-12-29",
+   "start": "20:00",
+   "end": null,
+   "lieu": "L'Archipel",
+   "adresse": "17 boulevard de Strasbourg",
+   "arrondissement": "10e",
+   "prix": "6,50 à 10 €",
+   "url": "https://www.larchipel.net/evenements/90471-operation-tramway-en-presence-de-mehdi-benallal/",
+   "theme": "cinema",
+   "source": "L'Archipel",
+   "resume": "Documentaire sur le retour du tramway en Seine-Saint-Denis, suivi d'une discussion avec le réalisateur.",
+   "verifie_le": "2026-12-22"
+  },
+  {
+   "title": "Kurt Schwitters, visite guidée de l'exposition avec un conférencier",
+   "day": "2027-01-02",
+   "start": "10:30",
+   "end": "12:00",
+   "lieu": "Musée national Picasso-Paris",
+   "adresse": "5 rue de Thorigny",
+   "arrondissement": "3e",
+   "prix": "24 €, réduit 8 €",
+   "url": "https://www.museepicassoparis.fr/fr/agenda/visite-guidee-de-lexposition-kurt-schwitters/",
+   "theme": "art",
+   "source": "Musée Picasso",
+   "resume": "Trente ans de création de Kurt Schwitters, racontés par un conférencier.",
+   "verifie_le": "2026-12-22",
+   "acces": "Sur inscription"
   }
  ],
  "retraits": [
@@ -304,6 +413,24 @@
    "start": "19:15",
    "pourquoi": "page du Centre tchèque partenaire : Les Aventures fantastiques de Karel Zeman à 19h15 (vérifié le 16/12) ; prix : 12 € le soir, 7 € avant 13h seulement (tarifs du cinéma, vérifié le 16/12)",
    "prix": "12 €"
+  },
+  {
+   "titre_contient": "Le Courage de la nuance",
+   "day": "2027-01-08",
+   "prix": "8 à 15 €",
+   "pourquoi": "paris.fr : 8 à 15 € (vérifié le 22/12), affiché « gratuit sous condition » à tort"
+  },
+  {
+   "titre_contient": "Le Courage de la nuance",
+   "day": "2027-01-09",
+   "prix": "8 à 15 €",
+   "pourquoi": "paris.fr : 8 à 15 € (vérifié le 22/12), affiché « gratuit sous condition » à tort"
+  },
+  {
+   "titre_contient": "ours européen",
+   "day": "2027-01-08",
+   "lieu": "INHA, galerie Colbert, auditorium Jacqueline Lichtenstein",
+   "pourquoi": "bnf.fr : à l'INHA, pas à Richelieu (vérifié le 22/12)"
   }
  ]
 }

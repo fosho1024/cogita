@@ -117,9 +117,13 @@ def choisir(fiches, debut, fin):
                 f["end"] = c.get("end", f.get("end") if "start" not in c else None)
                 if c.get("prix"):
                     f["prix"] = c["prix"]
+                if c.get("lieu"):
+                    f["lieu"] = c["lieu"]
         if f.get("ville") not in VILLES or not f.get("title") or not f.get("day"):
             continue
-        if not (debut <= f["day"] <= fin) or EXCLUS.search(f["title"]):
+        if not (debut <= f["day"] <= fin):
+            continue
+        if f.get("_fichier") != "ajouts_manuels" and EXCLUS.search(f["title"]):  # un ajout manuel est déjà vérifié
             continue
         k = (f["ville"], f["day"], norm(f["title"]))
         if k not in garde or score(f) > score(garde[k]):
